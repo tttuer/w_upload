@@ -1,13 +1,16 @@
 from openpyxl import Workbook, load_workbook
 
 wb = load_workbook("C:/Users/admin/Desktop/wehago.xlsx", data_only=True)
+wbr = Workbook()
+
+ws = wbr.active
 
 load_ws = wb["대체전표(평택)"]
 
 number_list = {
-    '1': ['7', '8', '9', '10', '11', '12', '13'],
-    '2': ['23', '24', '25', '26', '27', '28', '29'],
-    '3': ['39', '40', '41', '42', '43', '44', '45'],
+    '1': [7, 8, 9, 10, 11, 12, 13],
+    '2': [23, 24, 25, 26, 27, 28, 29],
+    '3': [39, 40, 41, 42, 43, 44, 45],
 }
 
 ca_alpha_list = ['A', 'B', 'AA']
@@ -18,31 +21,30 @@ write_dae_alpha_list = ['F','G','I']
 def get_cell(number, alpha):
     return f"{alpha}{number}"
 
-def get_list(list):
-
+def get_list(list, alpha_list, write_alpha_list):
     for k in list:
-        ca_list = []
-        for alpha in ca_alpha_list:
-            for number in list[k]:
-                cell = get_cell(number, alpha)
+        for i, v in enumerate(alpha_list):
+            for col in list[k]:
+                cell = get_cell(col, v)
                 value = load_ws[cell].value
-                if value != '〃':
-                    keep_value = value
-                if value is None or value == '' or value == ' ':
-                    break
-                ca_list.append(keep_value if value == '〃' else value)
-        dae_list = []
-        for alpha in dae_alpha_list:
-            for number in list[k]:
-                cell = get_cell(number, alpha)
-                value = load_ws[cell].value
-                if value != '〃':
-                    keep_value = value
-                if value is None or value == '' or value == ' ':
-                    break
-                dae_list.append(keep_value if value == '〃' else value)
-        print(ca_list)
-        print(dae_list)
+                write_cell = get_cell(col, write_alpha_list[i])
 
-cha_list = get_list(number_list)
-print(cha_list)
+                if value is None or value == '' or value == ' ':
+                    continue
+
+                if value != '〃':
+                    ws[write_cell] = value
+                    print(value, end=', ' )
+                    continue
+                
+                rev_i = col
+                while value == '〃':
+                    value = load_ws[get_cell(rev_i, v)].value
+                    rev_i -= 1
+                ws[write_cell] = value
+                print(value, end=', ')
+                
+
+
+cha_list = get_list(number_list, ca_alpha_list, write_ca_alpha_list)
+dae_list = get_list(number_list, dae_alpha_list, write_dae_alpha_list)
